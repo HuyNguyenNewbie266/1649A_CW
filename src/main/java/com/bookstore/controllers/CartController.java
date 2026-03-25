@@ -13,12 +13,9 @@ import java.util.List;
 @CrossOrigin(origins = "*")
 public class CartController {
 
-    // Giỏ hàng hiện tại (Linked List)
     private static MyLinkedList<Book> currentCart = new MyLinkedList<>();
-    // Lịch sử thao tác để Undo (Stack)
     private static MyStack<Cart> undoStack = new MyStack<>();
 
-    // Lấy giỏ hàng hiện tại ra web
     @GetMapping
     public List<Book> getCart() {
         List<Book> list = new ArrayList<>();
@@ -30,65 +27,60 @@ public class CartController {
         return list;
     }
 
-    // Nút: Thêm vào giỏ
     @PostMapping("/add")
     public String addToCart(@RequestBody Book book) {
         currentCart.addLast(book);
         undoStack.push(new Cart("ADD", book)); // Đẩy vào Stack
-        return "Đã thêm vào giỏ hàng!";
+        return "Added to cart!";
+        
     }
 
-    // Nút X: Xóa khỏi giỏ
     @PostMapping("/remove")
     public String removeFromCart(@RequestBody Book book) {
         currentCart.remove(book);
-        undoStack.push(new Cart("REMOVE", book)); // Đẩy vào Stack
-        return "Đã xóa khỏi giỏ!";
+        undoStack.push(new Cart("REMOVE", book));
+        return "Removed from cart!";
     }
 
-    // NÚT UNDO THẦN THÁNH
+   
     @PostMapping("/undo")
     public String undoAction() {
         if (undoStack.isEmpty()) {
-            return "Không có thao tác nào để Hoàn tác!";
+            return "No actions to undo!";
         }
         
-        // Pop thao tác gần nhất ra
+       
         Cart lastAction = undoStack.pop();
         
-        // Làm ngược lại thao tác đó
         if (lastAction.type.equals("ADD")) {
-            currentCart.remove(lastAction.book); // Lúc trước Add, giờ Undo thì Remove
-            return "Hoàn tác: Đã rút cuốn '" + lastAction.book.getTitle() + "' khỏi giỏ.";
+            currentCart.remove(lastAction.book); 
+            return "Undo: Removed '" + lastAction.book.getTitle() + "' from cart.";
         } else {
             currentCart.addLast(lastAction.book); // Lúc trước Remove, giờ Undo thì Add lại
-            return "Hoàn tác: Đã khôi phục cuốn '" + lastAction.book.getTitle() + "' vào giỏ.";
+            return "Undo: Added '" + lastAction.book.getTitle() + "' to cart.";
         }
     }
 
-   // NÚT MUA HÀNG (Checkout) -> Đẩy cả giỏ hàng vào OrderQueue
     @PostMapping("/checkout")
     public String checkout() {
         if (currentCart.isEmpty()) {
             return "Empty cart!";
         }
-        Order newOrder = new Order("ORD-" + System.currentTimeMillis(), "Nguyen Tan Huy", "Hà Nội");
+        Order newOrder = new Order("ORD-" + System.currentTimeMillis(),
+         "Nguyen Tan Huy",
+         "To The Moon");
         
-        // Chép toàn bộ sách từ Giỏ hàng (Linked List) sang Đơn hàng
         Node<Book> current = currentCart.getHead();
         while (current != null) {
             newOrder.addBook(current.data);
             current = current.next;
         }
 
-        // CHỐT HẠ: Đẩy đơn hàng vừa tạo thẳng vào Queue của OrderController
         OrderController.addOrderToQueue(newOrder);
 
-        // Làm sạch giỏ hàng và lịch sử Undo để đón khách mới
         currentCart = new MyLinkedList<>(); 
         undoStack = new MyStack<>();        
         
-        // English: Return a message confirming the order and showing how many books were in it, and how many orders are now in the Queue.
         return "Order placed successfully! Your order with " + newOrder.getBooks().size() + " books has been added to the processing queue.";
 
     }

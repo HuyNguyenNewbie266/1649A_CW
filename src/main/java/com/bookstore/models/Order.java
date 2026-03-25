@@ -1,12 +1,11 @@
 package com.bookstore.models;
 import com.bookstore.datastructures.MyLinkedList;
 
-// Class này tạm thời không cần @Entity vì ta sẽ xử lý nó trên RAM (bằng Queue tự viết)
 public class Order {
     private String orderId;
     private String customerName;
     private String shippingAddress;
-    private MyLinkedList<Book> books; // Sử dụng MyLinkedList bạn vừa tạo thay vì java.util.List!
+    private MyLinkedList<Book> books;
 
     public Order(String orderId, String customerName, String shippingAddress) {
         this.orderId = orderId;

@@ -4,23 +4,18 @@ import com.bookstore.models.Book;
 
 public class BookSorter {
 
-    // Hàm gọi chính từ bên ngoài
     public Node<Book> mergeSort(Node<Book> head) {
-        // Base case: Nếu list rỗng hoặc chỉ có 1 phần tử thì đã sắp xếp xong
         if (head == null || head.next == null) {
             return head;
         }
 
-        // Bước 1: Chia đôi danh sách dùng kỹ thuật Rùa và Thỏ
         Node<Book> middle = getMiddle(head);
         Node<Book> nextOfMiddle = middle.next;
-        middle.next = null; // Cắt đứt danh sách làm 2 nửa
+        middle.next = null; 
 
-        // Bước 2: Đệ quy sắp xếp từng nửa
         Node<Book> left = mergeSort(head);
         Node<Book> right = mergeSort(nextOfMiddle);
 
-        // Bước 3: Trộn 2 nửa đã sắp xếp lại với nhau
         return sortedMerge(left, right);
     }
 
@@ -72,6 +67,10 @@ public class BookSorter {
         return sortedMergeByTitleFromZtoA(left, right);
     }
 
+
+
+
+
     private Node<Book> sortedMergeByTitleFromZtoA(Node<Book> left, Node<Book> right) {
     if (left == null) return right;
     if (right == null) return left;
@@ -94,7 +93,6 @@ public class BookSorter {
         if (right == null) return left;
 
         Node<Book> result;
-        // So sánh tên của 2 cuốn sách
         if (left.data.getTitle().compareToIgnoreCase(right.data.getTitle()) <= 0) {
             result = left;
             result.next = sortedMergeByTitleFromAtoZ(left.next, right);
@@ -106,28 +104,25 @@ public class BookSorter {
     }
 
 
-
-
-    // Kỹ thuật Fast & Slow Pointers để tìm Node chính giữa
     private Node<Book> getMiddle(Node<Book> head) {
         if (head == null) return head;
         Node<Book> slow = head;
         Node<Book> fast = head;
 
         while (fast.next != null && fast.next.next != null) {
-            slow = slow.next;          // Rùa đi 1 bước
-            fast = fast.next.next;     // Thỏ đi 2 bước
+            slow = slow.next;         
+            fast = fast.next.next;    
         }
-        return slow; // Khi thỏ đến đích, rùa đang ở chính giữa
+        return slow; 
     }
 
-    // Hàm gộp 2 danh sách đã sắp xếp (Ở đây ví dụ sắp xếp theo Giá tăng dần)
+
+
     private Node<Book> sortedMerge(Node<Book> left, Node<Book> right) {
         if (left == null) return right;
         if (right == null) return left;
 
         Node<Book> result;
-        // So sánh giá của 2 cuốn sách
         if (left.data.getPrice() <= right.data.getPrice()) {
             result = left;
             result.next = sortedMerge(left.next, right);
@@ -143,7 +138,6 @@ public class BookSorter {
         if (right == null) return left;
 
         Node<Book> result;
-        // So sánh giá của 2 cuốn sách
         if (left.data.getPrice() >= right.data.getPrice()) {
             result = left;
             result.next = sortedMergeDescending(left.next, right);
