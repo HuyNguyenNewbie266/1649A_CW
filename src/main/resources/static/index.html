@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#db7706",
+                        "background-light": "#f8f7f5",
+                        "background-dark": "#231a0f",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0px",
+                        "lg": "0px",
+                        "xl": "0px",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+
+    </script>
+<style>
+        .neobrutalist-shadow {
+            box-shadow: 4px 4px 0px 0px #000000;
+        }
+        .neobrutalist-shadow-primary {
+            box-shadow: 6px 6px 0px 0px #db7706;
+        }
+        .neobrutalist-border {
+            border: 4px solid #000000;
+        }
+        .card-hover:hover {
+            transform: translate(-4px, -4px);
+            box-shadow: 10px 10px 0px 0px #db7706;
+        }
+        .jagged-bg {
+            clip-path: polygon(0% 15%, 100% 0%, 95% 85%, 5% 100%);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100">
+<header class="sticky top-0 z-50 bg-white dark:bg-slate-900 border-b-4 border-black px-6 py-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+        
+        <div class="flex items-center gap-12">
+            <div class="flex items-center gap-3">
+                <div class="bg-primary p-1 border-2 border-black">
+                    <span class="material-symbols-outlined text-white text-3xl font-bold">book_5</span>
+                </div>
+                <h1 class="text-2xl font-black uppercase tracking-tighter">Nguyen Tan Huy - GCS230465</h1>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4 lg:gap-6">
+            
+            <div class="relative hidden lg:flex items-center neobrutalist-border bg-white w-max">
+                <input id="searchTitleInput" 
+                       class="bg-transparent py-2 px-4 w-50 focus:ring-0 focus:outline-none font-bold border-r-2 border-black" 
+                       placeholder="Search titles..." 
+                       type="text" />
+                <button onclick="searchByTitle()" 
+                        class="material-symbols-outlined absolute right-3 hover:text-primary transition-colors cursor-pointer">
+                    search
+                </button>
+            </div>
+
+            <a href="/cart.html" class="relative bg-white p-2 flex items-center justify-center neobrutalist-border neobrutalist-shadow active:translate-y-1 active:shadow-none transition-all cursor-pointer" title="View Cart">
+                <span class="material-symbols-outlined text-black text-2xl font-bold">shopping_cart</span>
+                <span id="ItemTotal" class="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-black rounded-full h-5 w-5 flex items-center justify-center border-2 border-black">
+                    0
+                </span>
+            </a>
+
+            <a href="/admin.html" class="bg-primary text-white font-black uppercase px-6 py-2 neobrutalist-border neobrutalist-shadow active:translate-y-1 active:shadow-none transition-all cursor-pointer">
+                Admin Page
+            </a>
+
+        </div>
+    </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-6 py-12">
+<!-- Hero Title Section -->
+<div class="relative mb-20 py-10">
+<div class="absolute inset-0 bg-primary jagged-bg -rotate-1 scale-105 opacity-90"></div>
+<h2 class="relative text-7xl md:text-8xl font-black text-white uppercase tracking-tighter text-center">
+                1649A - Bookstore
+            </h2>
+</div>
+<div class="flex flex-col md:flex-row gap-12">
+<!-- Sidebar Filters -->
+<aside class="w-full md:w-1/4">
+<div class="neobrutalist-border bg-white dark:bg-slate-800 p-6 neobrutalist-shadow">
+<h3 class="text-2xl font-black uppercase mb-6 border-b-4 border-black pb-2">Book Title</h3>
+<div class="space-y-4">
+  <label onclick="fetchSortedBooksByTitleFromAtoZ()" class="flex items-center gap-3 cursor-pointer group">
+    <input 
+      type="radio" 
+      name="genre" 
+      class="w-6 h-6 neobrutalist-border text-primary focus:ring-0 rounded-full checked:bg-primary appearance-none checked:border-black"
+    />
+    <span class="text-xl font-bold uppercase group-hover:text-primary">A to Z</span>
+  </label>
+
+  <label onclick="fetchSortedBooksByTitleFromZtoA()" class="flex items-center gap-3 cursor-pointer group">
+    <input 
+      type="radio" 
+      name="genre" 
+      class="w-6 h-6 neobrutalist-border text-primary focus:ring-0 rounded-full checked:bg-primary appearance-none checked:border-black"
+    />
+    <span class="text-xl font-bold uppercase group-hover:text-primary">Z to A</span>
+  </label>
+
+
+
+</div>
+
+<br>
+
+<h3 class="text-2xl font-black uppercase mb-6 border-b-4 border-black pb-2">Price</h3>
+<div class="space-y-4">
+  <label onclick="fetchSortedBooks()" class="flex items-center gap-3 cursor-pointer group">
+    <input 
+      type="radio" 
+      name="genre" 
+ 
+      class="w-6 h-6 neobrutalist-border text-primary focus:ring-0 rounded-full checked:bg-primary appearance-none checked:border-black"
+    />
+    <span  class="text-xl font-bold uppercase group-hover:text-primary">Lowest Price</span>
+  </label>
+
+    <label onclick="fetchSortedBooksDescending()" class="flex items-center gap-3 cursor-pointer group">
+        <input 
+        type="radio" 
+        name="genre" 
+        class="w-6 h-6 neobrutalist-border text-primary focus:ring-0 rounded-full checked:bg-primary appearance-none checked:border-black"
+        />
+        <span class="text-xl font-bold uppercase group-hover:text-primary">Highest Price</span>
+
+</div>
+</div>
+<br>
+<!-- Status Message -->
+<div class="text-red-500" id="status"></div>
+
+</aside>
+
+
+<!-- Product -->
+<!-- Book Grid -->
+<section class="w-full md:w-3/4">
+<div id="bookBody" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+
+</div>
+
+<div class="mt-20 flex justify-center">
+<button onclick="fetchAllBooks()" class="bg-primary text-white text-3xl font-black uppercase px-12 py-6 neobrutalist-border neobrutalist-shadow hover:-translate-y-1 hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] active:translate-y-1 active:shadow-none transition-all">
+                        Load More Books
+                    </button>
+</div>
+</section>
+</div>
+</main>
+
+</body>
+
+
+    <script>
+        const API_BOOKS = "http://localhost:8080/api/books";
+        const API_CART = "http://localhost:8080/api/cart";
+        const statusDiv = document.getElementById("status");
+
+        const ItemTotal = document.getElementById("ItemTotal");
+        // --- HÀM XỬ LÝ CỬA HÀNG ---
+        function renderTable(books) {
+            const bookImages = ['https://lh3.googleusercontent.com/aida-public/AB6AXuAn6z0QUPOtAV_342VkppTUmYkYclcJIV2VlJ9GWYjRucaeupm_4j3LQGAOExDZ07M7p061oub6ui5WR2TtEFPFlHlk_ihjmn0L31iCS7u_gTseHjJCvHVP7cSS2CNhD-ZpLtYFnk9eMfCrjGo0vvbYpTP2CPLFUa_j1tlAywQVP4-ri6cFLWwUnxEYu7D3vPDw5hOeZGrXkYzjNaj1xi7Q-FR301mly6btlJyB0jOUZqqULd0lXmmQUx0QI1Ge93l6LYvFnwS2MZ0',
+            'https://lh3.googleusercontent.com/aida-public/AB6AXuDPRfX_c1_ZAlBG12iv1IvzNFWN6BIEJzIj_2tEYLZLjeJ3ykiKUl6TkkLk8nPVjPMloxnwIz_Lnk-U1A2HbKtesnQ3yt-9wFjxtn3s36btUUh3TlFvitazJR4ey8G-dOYxwYQtNbdrp1kqmbKC-jgCk2AAA2LDInpzeayR4P_0UY7fHLWEha6zjt8FFcAlpDBSjv35BlqKb5IwEx3IpsDsPV8rL6f12JUhqOjCZNlkyttBp7cPpRBoz2imGO8Vf1CivNS0MFm-U5w',
+            'https://lh3.googleusercontent.com/aida-public/AB6AXuCFkvTN9Jvf9hLNV6ttw3dXOhLOf7QK_ar7hy5S02hC76q6N7tM2uO3lA0DIx7gTCMOKTH6tt1QyxjmLfvDZhRwqynYoTeQ30oZLRrNfBCXKvZw_cFJYKHaeIQ0YkVR0LVQ5_RO-uH4hY63o_a5D2KkVaj0vnViU8QJk0hJaBIII1zhaThoerjG0j7DG9pyQhnOFs9jG5QoiIC3qKZfNyzclwM_AWZ0j3hxql_MZJ2YokXwwRq1CUDPJhc-aSVH3JWEoalpUzFAFLc',
+            'https://lh3.googleusercontent.com/aida-public/AB6AXuBgQvWNV___CyOQjltWCEocJdg3z9ZzoNZv9b1sUhvCDboND_CyHPNu_fk_rt8JwA8nh2F8rbIuOZs1LN-_5xWlgFgdjxpJfto3SSLmDQyLBcvdy2Fp8Ty-5LjwYhy6l1nEV_4zowlX1lOOHTROUWBdgWWqDfut0B0_Y6bSTmFmfa7I4cPd1Ng51fKmXqUbdgzU2qMLVjIVef5M5PSAms6b_idzlMaGNfeEAcUGgGe179tGQ94QmPk1KauQi4nQ6o_yBbO2fMzhL4E',
+            'https://lh3.googleusercontent.com/aida-public/AB6AXuAINfqARweM5bpHtt8QhWPBasoiT4uQcdU2Cojqlfu7OEublaRMrhvDKK-vwh05M1KnG0fgIow1VjLFDFHG2XO-FLkA3E_bfnO0vO3WMyf1ZV0rgohB8cQeJpRm8FUtcMhvFeZ1oXzMAYDot5lHZC38PLV8G5k_oYIqycJAufDX2_JZOWy-b4nhmqWlsuJ80sdi3OVhFRCtVanXaKbcV_J4oUxgnnLUOA8UPIATRK_7_c7LYQr59_ayk2UHcUe0wsBTi-n4JW5g3o8',
+            'https://lh3.googleusercontent.com/aida-public/AB6AXuDmA0cqIzp-gnuMudh7jwnJSaQjmfPzOdWxbTKJV4nW7CfJII4n_K08mx9dw6zL5hFzhUi1f0vpdG-vgDeShrkbBfqto0pZbhAiaQwhJ4Z1DeZCeR2sOTKWnTKCAUaebA095KGTdNGKJsyKaJ_04yO5cgzXlxJNNCUliW-CbwgjdwJxGArbtkQ_vUP460EWFfavD96u_2fg9YvJs6q1EMcC14Flv2lAjSS22MsNFo497BXUS8M8IcHDyj32rqWOxHsyDEBSRqBL33s',
+            ];
+            const tableBody = document.getElementById("bookBody");
+            tableBody.innerHTML = "";
+            if (!Array.isArray(books)) books = [books];
+            
+            books.forEach(book => {
+                const bookJson = encodeURIComponent(JSON.stringify(book));
+                tableBody.innerHTML += `
+        
+<div class="bg-white dark:bg-slate-800 neobrutalist-border neobrutalist-shadow-primary card-hover transition-all flex flex-col h-full">
+<div class="aspect-[3/4] neobrutalist-border border-t-0 border-l-0 border-r-0 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Minimalist geometry book cover for foundation novel" src="${bookImages[books.indexOf(book) % bookImages.length] || bookImages[0]}"/>
+</div>
+<div class="p-6 flex-grow">
+<h4 class="text-2xl font-black uppercase leading-tight mb-1">${book.title}</h4>
+<p class="text-lg font-bold text-slate-500 mb-4 italic">${book.author}</p>
+<div class="flex items-center justify-between mt-auto">
+<span class="text-2xl font-black text-primary">$${book.price.toFixed(2)}</span>
+<button class="bg-primary text-white font-black uppercase px-4 py-2 neobrutalist-border active:translate-y-1 transition-all" onclick="addToCart('${bookJson}')">Add</button>
+</div>
+</div>
+</div>
+               `;
+            });
+        }
+
+
+        async function fetchAllBooks() {
+            const res = await fetch(API_BOOKS);
+            const data = await res.json();
+            try {
+                renderTable(data);
+                statusDiv.innerText = `${data.length} books found!`;
+            } catch (error) {
+                console.error("Error fetching books:", error);
+                statusDiv.innerText = "Error loading books.";
+            }
+        }
+
+        async function fetchSortedBooks() {
+            const res = await fetch(`${API_BOOKS}/lowest_sorted`);
+            try{
+            renderTable(await res.json());
+            statusDiv.innerText = "Books sorted by price (lowest first)!";
+        } catch (error) {
+            console.error("Error fetching sorted books:", error);
+            statusDiv.innerText = "Error loading sorted books.";
+        }
+        }
+
+        async function fetchSortedBooksDescending() {
+            const res = await fetch(`${API_BOOKS}/highest_sorted`);
+            try{
+                renderTable(await res.json());
+                statusDiv.innerText = "Books sorted by price (highest first)!";
+            } catch (error) {
+                console.error("Error fetching sorted books:", error);
+                statusDiv.innerText = "Error loading sorted books.";
+            }
+        }
+
+        // async function searchById() {
+        //     const id = document.getElementById("searchIdInput").value;
+        //     const res = await fetch(`${API_BOOKS}/search/${id}`);
+        //     renderTable(await res.json());
+        // }
+
+        async function searchByTitle() {
+            const title = document.getElementById("searchTitleInput").value;
+            try {
+                const res = await fetch(`${API_BOOKS}/search-name?title=${encodeURIComponent(title)}`);
+                const data = await res.json();
+                renderTable(data);
+                // length của mảng trả về sẽ cho biết có bao nhiêu sách được tìm thấy
+                statusDiv.innerText = `${data.length} Books found for title "${title}"!`;
+            } catch (error) {
+                console.error("Error searching books:", error);
+                statusDiv.innerText = "Not found any book with that title.";
+            }
+        }
+
+      
+        async function addToCart(bookJson) {
+            const book = JSON.parse(decodeURIComponent(bookJson));
+            await fetch(`${API_CART}/add`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(book)
+            });
+            ItemTotal.textContent = parseInt(ItemTotal.textContent) + 1;
+            statusDiv.innerText = `Đã thêm "${book.title}" vào giỏ!`;
+        }
+
+        async function fetchSortedBooksByTitleFromAtoZ() {
+            const res = await fetch(`${API_BOOKS}/sorted-title-atoz`);
+            try{
+                renderTable(await res.json());
+                statusDiv.innerText = "Books sorted by title (A to Z)!";
+            } catch (error) {
+                console.error("Error fetching sorted books:", error);
+                statusDiv.innerText = "Error loading sorted books.";
+            }
+        }
+
+        async function fetchSortedBooksByTitleFromZtoA() {
+            const res = await fetch(`${API_BOOKS}/sorted-title-ztoA`);
+            try{
+                renderTable(await res.json());
+                statusDiv.innerText = "Books sorted by title (Z to A)!";
+            } catch (error) {
+                console.error("Error fetching sorted books:", error);
+                statusDiv.innerText = "Error loading sorted books.";
+            }
+        }
+
+    </script>
+
+
+</html>
+

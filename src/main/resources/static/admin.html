@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Order Processing Queue</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#db7706",
+                        "background-light": "#f8f7f5",
+                        "background-dark": "#231a0f",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0px",
+                        "lg": "0px",
+                        "xl": "0px",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .neobrutalist-shadow {
+            box-shadow: 4px 4px 0px 0px #000000;
+        }
+        .neobrutalist-shadow-primary {
+            box-shadow: 6px 6px 0px 0px #db7706;
+        }
+        .neobrutalist-border {
+            border: 4px solid #000000;
+        }
+        .card-hover:hover {
+            transform: translate(-4px, -4px);
+            box-shadow: 10px 10px 0px 0px #db7706;
+        }
+        .jagged-bg {
+            clip-path: polygon(0% 15%, 100% 0%, 95% 85%, 5% 100%);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+    
+    <header class="sticky top-0 z-50 bg-white dark:bg-slate-900 border-b-4 border-black px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-12">
+                <div class="flex items-center gap-3">
+                    <div class="bg-primary p-1 border-2 border-black">
+                        <span class="material-symbols-outlined text-white text-3xl font-bold">book_5</span>
+                    </div>
+                    <h1 class="text-2xl font-black uppercase tracking-tighter">Nguyen Tan Huy - GCS230465</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4 lg:gap-6">
+                <a href="/" class="bg-primary text-white font-black uppercase px-6 py-2 neobrutalist-border neobrutalist-shadow active:translate-y-1 active:shadow-none transition-all cursor-pointer">
+                    Client Page
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow w-full max-w-5xl mx-auto px-6 py-12 flex flex-col items-center">
+        
+        <div class="flex items-center gap-4 mb-4">
+            <span class="material-symbols-outlined text-5xl text-primary font-bold">inbox</span>
+            <h1 class="text-4xl md:text-5xl font-black uppercase tracking-tighter text-center">Order Queue</h1>
+        </div>
+        
+        <div id="status" class="text-xl font-bold text-primary mb-10 h-8 text-center uppercase tracking-wide">
+            Ready to process orders...
+        </div>
+
+        <div class="controls mb-14">
+            <button onclick="processQueue()" class="bg-primary text-white text-xl font-black uppercase px-8 py-4 neobrutalist-border neobrutalist-shadow active:translate-y-1 active:shadow-none transition-all cursor-pointer flex items-center gap-3 hover:bg-orange-600">
+                <span class="material-symbols-outlined font-bold text-3xl">local_shipping</span>
+                Process Next Order  
+            </button>
+        </div>
+
+        <div class="queue-section w-full bg-white dark:bg-slate-800 neobrutalist-border neobrutalist-shadow p-8">
+            <div class="flex items-center justify-between border-b-4 border-black pb-4 mb-8">
+                <h2 class="text-3xl font-black uppercase">Order Queue</h2>
+                <span class="material-symbols-outlined text-4xl">list_alt</span>
+            </div>
+            
+            <div id="queueContainer" class="flex flex-col gap-5">
+                <p class="text-slate-500 font-bold text-center text-xl uppercase tracking-widest py-10">Loading data...</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_ORDERS = "http://localhost:8080/api/orders";
+
+        // Gọi API xem trong Queue có gì
+        async function loadQueue() {
+            try {
+                const res = await fetch(API_ORDERS);
+                const orders = await res.json();
+                const queueContainer = document.getElementById("queueContainer");
+
+                if (orders.length === 0) {
+                    queueContainer.innerHTML = `
+                        <div class="bg-background-light dark:bg-slate-700 neobrutalist-border p-8 text-center neobrutalist-shadow">
+                            <span class="material-symbols-outlined text-6xl text-slate-400 mb-2">check_circle</span>
+                            <p class="text-xl font-bold uppercase text-slate-500">No orders available</p>
+                        </div>`;
+                    return;
+                }
+
+                queueContainer.innerHTML = "";
+                orders.forEach((order, index) => {
+                    const isFirst = index === 0;
+                    
+                    // Style riêng biệt cho phần tử Đầu tiên (Head of Queue) và các phần tử phía sau
+                    const bgClass = isFirst ? "bg-primary text-white" : "bg-background-light dark:bg-slate-700 text-slate-900 dark:text-white";
+                    const numberBoxClass = isFirst ? "bg-white text-primary" : "bg-black text-white";
+                    const shadowClass = isFirst ? "neobrutalist-shadow-primary transform -translate-y-1 scale-[1.02]" : "neobrutalist-shadow hover:-translate-y-1 transition-transform";
+
+                    queueContainer.innerHTML += `
+                        <div class="${bgClass} neobrutalist-border ${shadowClass} p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="flex items-center gap-4">
+                                <div class="${numberBoxClass} neobrutalist-border px-4 py-2 font-black text-xl">
+                                    #${index + 1}
+                                </div>
+                                <div>
+                                    <strong class="text-2xl font-black uppercase block tracking-tight">${order.orderId}</strong>
+                                    <div class="font-medium text-lg flex items-center gap-2 mt-1">
+                                        <span class="material-symbols-outlined text-base">person</span>
+                                        Customer: ${order.customerName}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            ${isFirst ? 
+                                '<div class="border-4 border-current px-4 py-2 font-black uppercase tracking-widest text-sm flex items-center gap-2 animate-pulse"><span class="material-symbols-outlined text-xl">hourglass_top</span> Ready to Process</div>' 
+                                : 
+                                '<div class="font-bold uppercase tracking-widest text-sm text-slate-500 flex items-center gap-1"><span class="material-symbols-outlined text-lg">schedule</span> Waiting</div>'
+                            }
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                console.log("Lỗi khi tải Queue", error);
+                document.getElementById("queueContainer").innerHTML = `
+                    <div class="bg-red-500 text-white neobrutalist-border neobrutalist-shadow p-6 text-center">
+                        <p class="text-xl font-black uppercase">Lỗi kết nối Server!</p>
+                    </div>`;
+            }
+        }
+
+        // Gọi API lấy đơn hàng ra khỏi Queue để xử lý
+        async function processQueue() {
+            try {
+                const response = await fetch(`${API_ORDERS}/process`, { method: 'POST' });
+                const msg = await response.text();
+                
+                // Hiển thị thông báo lên thẻ status
+                const statusDiv = document.getElementById("status");
+                statusDiv.innerText = msg;
+                statusDiv.classList.add("animate-pulse", "text-black", "dark:text-white");
+                
+                // Trả lại màu gốc sau 1 giây
+                setTimeout(() => {
+                    statusDiv.classList.remove("animate-pulse", "text-black", "dark:text-white");
+                }, 1000);
+                
+                // Tải lại danh sách Queue mới nhất
+                loadQueue(); 
+            } catch (error) {
+                alert("Lỗi khi kết nối đến server để xử lý đơn hàng!");
+            }
+        }
+
+        // Khởi chạy khi tải trang
+        loadQueue();
+
+    </script>
+</body>
+</html>

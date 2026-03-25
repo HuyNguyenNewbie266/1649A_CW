@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookstore - ADT Demo</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #181818; color: #e0e0e0; margin: 0; padding: 20px; display: flex; flex-direction: column; }
+        h1 { text-align: center; color: #64b5f6; margin-bottom: 15px; }
+        .controls { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        input, button { padding: 8px 12px; border-radius: 6px; border: 1px solid #444; font-size: 14px; outline: none; }
+        input { background-color: #2b2b2b; color: white; }
+        button { background-color: #1e88e5; color: white; cursor: pointer; border: none; font-weight: bold; }
+        button:hover { background-color: #1565c0; }
+        .btn-sort { background-color: #43a047; }
+        .btn-undo { background-color: #8e24aa; } /* Màu tím cho nút Undo */
+        .btn-checkout { background-color: #e53935; width: 100%; margin-top: 10px; padding: 15px; font-size: 16px; }
+        
+        .main-container { display: flex; gap: 20px; align-items: flex-start; }
+        .store-section { flex: 7; }
+        .cart-section { flex: 3; background-color: #242424; padding: 15px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); position: sticky; top: 20px; }
+        
+        table { width: 100%; border-collapse: collapse; background-color: #242424; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #333; }
+        th { background-color: #1e88e5; color: white; }
+        tr:hover { background-color: #333333; }
+        #status { text-align: center; margin-bottom: 10px; color: #ffb74d; }
+        
+        /* CSS cho danh sách giỏ hàng */
+        .cart-item { display: flex; justify-content: space-between; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed #555; }
+        .cart-item button { background-color: #e53935; padding: 5px 8px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <h1>📚 Bookstore Data Structure Demo</h1>
+    
+    <div class="controls">
+        <button onclick="fetchAllBooks()">Tải Dữ Liệu Gốc</button>
+        <button class="btn-sort" onclick="fetchSortedBooks()">Sắp Xếp (Merge Sort)</button>
+        <input type="number" id="searchIdInput" placeholder="Nhập ID...">
+        <button onclick="searchById()">Tìm ID (Binary)</button>
+        <input type="text" id="searchTitleInput" placeholder="Nhập Tên...">
+        <button onclick="searchByTitle()">Tìm Tên (Linear)</button>
+        <button style="background-color: #f57c00; margin-left: 10px;" onclick="processQueue()">📦 Xử lý đơn (Dequeue)</button>
+    </div>
+    <div class="queue-section" style="flex: 3; background-color: #242424; padding: 15px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); margin-top: 20px;">
+            <h2 style="margin-top: 0; color: #64b5f6;">Đơn Hàng Chờ Xử Lý (Queue)</h2>
+            <div id="queueContainer">
+                <p style="color: #888; text-align: center;">Không có đơn hàng nào.</p>
+            </div>
+        </div>
+    <div id="status">Vui lòng chọn một hành động...</div>
+
+    <div class="main-container">
+        <div class="store-section">
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Tiêu đề</th><th>Tác giả</th><th>Giá</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody id="bookTableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="cart-section">
+            <h2 style="margin-top: 0; color: #ffb74d; display: flex; justify-content: space-between;">
+                Giỏ Hàng Của Bạn
+                <button class="btn-undo" onclick="undoAction()">↩ Hoàn Tác (Stack)</button>
+            </h2>
+            <div id="cartContainer">
+                <p style="color: #888; text-align: center;">Giỏ hàng trống</p>
+            </div>
+            <button class="btn-checkout" onclick="checkout()">🛒 Mua Hàng (Đẩy vào Queue)</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BOOKS = "http://localhost:8080/api/books";
+        const API_CART = "http://localhost:8080/api/cart";
+        const API_ORDERS = "http://localhost:8080/api/orders";
+        const statusDiv = document.getElementById("status");
+
+        // --- HÀM XỬ LÝ CỬA HÀNG ---
+        function renderTable(books) {
+            const tableBody = document.getElementById("bookTableBody");
+            tableBody.innerHTML = "";
+            if (!Array.isArray(books)) books = [books];
+            
+            books.forEach(book => {
+                const bookJson = encodeURIComponent(JSON.stringify(book));
+                tableBody.innerHTML += `<tr>
+                    <td>${book.id}</td><td>${book.title}</td><td>${book.author}</td><td>$${book.price.toFixed(2)}</td>
+                    <td><button style="background-color: #f57c00;" onclick="addToCart('${bookJson}')">+ Thêm vào giỏ</button></td>
+                </tr>`;
+            });
+        }
+
+        async function fetchAllBooks() {
+            const res = await fetch(API_BOOKS);
+            renderTable(await res.json());
+        }
+
+        async function fetchSortedBooks() {
+            const res = await fetch(`${API_BOOKS}/sorted`);
+            renderTable(await res.json());
+        }
+
+        async function searchById() {
+            const id = document.getElementById("searchIdInput").value;
+            const res = await fetch(`${API_BOOKS}/search/${id}`);
+            renderTable(await res.json());
+        }
+
+        async function searchByTitle() {
+            const title = document.getElementById("searchTitleInput").value;
+            const res = await fetch(`${API_BOOKS}/search-name?title=${encodeURIComponent(title)}`);
+            renderTable(await res.json());
+        }
+
+        // --- HÀM XỬ LÝ GIỎ HÀNG (STACK & QUEUE) ---
+        async function loadCart() {
+            const res = await fetch(API_CART);
+            const cartBooks = await res.json();
+            const cartContainer = document.getElementById("cartContainer");
+            
+            if (cartBooks.length === 0) {
+                cartContainer.innerHTML = '<p style="color: #888; text-align: center;">Giỏ hàng trống</p>';
+                return;
+            }
+
+            cartContainer.innerHTML = "";
+            let total = 0;
+            cartBooks.forEach(book => {
+                total += book.price;
+                const bookJson = encodeURIComponent(JSON.stringify(book));
+                cartContainer.innerHTML += `
+                    <div class="cart-item">
+                        <span>${book.title} <br><small>$${book.price.toFixed(2)}</small></span>
+                        <button onclick="removeFromCart('${bookJson}')">Xóa</button>
+                    </div>`;
+            });
+            cartContainer.innerHTML += `<h3 style="text-align: right;">Tổng: $${total.toFixed(2)}</h3>`;
+        }
+
+        async function addToCart(bookJson) {
+            const book = JSON.parse(decodeURIComponent(bookJson));
+            await fetch(`${API_CART}/add`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(book)
+            });
+            loadCart();
+            statusDiv.innerText = `Đã thêm ${book.title} vào giỏ!`;
+        }
+
+        async function removeFromCart(bookJson) {
+            const book = JSON.parse(decodeURIComponent(bookJson));
+            await fetch(`${API_CART}/remove`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(book)
+            });
+            loadCart();
+            statusDiv.innerText = `Đã xóa ${book.title} khỏi giỏ!`;
+        }
+
+        async function undoAction() {
+            const res = await fetch(`${API_CART}/undo`, { method: 'POST' });
+            const msg = await res.text();
+            loadCart();
+            statusDiv.innerText = msg;
+        }
+
+        async function checkout() {
+            const res = await fetch(`${API_CART}/checkout`, { method: 'POST' });
+            const msg = await res.text();
+            loadCart();
+            alert(msg);
+
+            loadQueue(); // Thêm dòng này
+        }
+
+        // Tải giỏ hàng khi vừa vào trang
+        loadCart();
+        
+        // Tải hàng đợi khi vừa vào trang
+        loadQueue();
+
+// Gọi API lấy đơn hàng ra khỏi Queue để xử lý
+        async function processQueue() {
+            try {
+                // Nhớ đổi cổng 8080 nếu máy bạn dùng cổng khác
+                const response = await fetch("http://localhost:8080/api/orders/process", { method: 'POST' });
+                const msg = await response.text();
+                // Hiển thị thông báo lên thẻ status (hoặc dùng alert tùy bạn)
+                document.getElementById("status").innerText = msg;
+                alert(msg);
+
+                loadQueue(); // Thêm dòng này
+            } catch (error) {
+                alert("Lỗi khi kết nối đến server để xử lý đơn hàng!");
+            }
+
+
+        }
+
+        // Gọi API xem trong Queue có gì
+        async function loadQueue() {
+            try {
+                const res = await fetch(API_ORDERS);
+                const orders = await res.json();
+                const queueContainer = document.getElementById("queueContainer");
+
+                if (orders.length === 0) {
+                    queueContainer.innerHTML = '<p style="color: #888; text-align: center;">Không có đơn hàng nào.</p>';
+                    return;
+                }
+
+                queueContainer.innerHTML = "";
+                orders.forEach((order, index) => {
+                    // Đơn hàng đầu tiên (chuẩn bị được xử lý) sẽ có màu nổi bật hơn
+                    const isFirst = index === 0 ? "border-left: 4px solid #43a047; background-color: #1e3320;" : "border-left: 4px solid #e53935; background-color: #333;";
+                    
+                    queueContainer.innerHTML += `
+                        <div style="padding: 10px; margin-bottom: 8px; border-radius: 4px; ${isFirst}">
+                            <strong style="color: #ffb74d;">#${index + 1} - ${order.orderId}</strong><br>
+                            <small>Khách: ${order.customerName}</small>
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                console.log("Lỗi khi tải Queue", error);
+            }
+        }
+
+
+    </script>
+</body>
+</html>

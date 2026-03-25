@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#da7707",
+                        "background-light": "#f8f7f5",
+                        "background-dark": "#231a0f",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                },
+            },
+        }
+    </script>
+<title>The Book Nook Shopping Cart</title>
+<style>
+        .neobrutalist-shadow {
+            box-shadow: 6px 6px 0px 0px #da7707;
+        }
+        .neobrutalist-shadow-black {
+            box-shadow: 8px 8px 0px 0px #000000;
+        }
+        .neobrutalist-border {
+            border: 4px solid #000000;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen">
+<!-- Header -->
+<header class="border-b-4 border-black bg-white dark:bg-background-dark sticky top-0 z-50">
+<div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="bg-primary p-1 border-2 border-black">
+<span class="material-symbols-outlined text-white font-bold">menu_book</span>
+</div>
+<h1 class="text-2xl font-black uppercase tracking-tighter">Nguyen Tan Huy - GCS230465</h1>
+</div>
+<a href="/" class="flex items-center gap-2 font-bold hover:underline decoration-4 decoration-primary" href="#">
+<span class="material-symbols-outlined">arrow_back</span>
+                Return to Shop
+            </a>
+</div>
+</header>
+
+
+<main class="max-w-7xl mx-auto px-6 py-12">
+<div class="flex flex-col lg:flex-row gap-12">
+
+
+<!-- Left Column: Cart Items -->
+<div class="lg:w-[65%]">
+    <div class ="flex-row">
+<h2 class="text-[60px] font-black leading-none mb-10 uppercase tracking-tighter">Your Cart</h2>
+<button onclick="undoAction()" class="group flex items-center gap-2 bg-white dark:bg-zinc-900 text-black dark:text-white border-4 border-black px-6 py-3 font-black uppercase text-xl neobrutalist-shadow hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer shrink-0">
+                    <span class="material-symbols-outlined font-bold group-hover:-rotate-45 transition-transform duration-300">undo</span>
+                    Undo
+                </button>
+                <br>
+    </div>
+<div id ="cartItems" class="flex flex-col gap-8">
+ 
+<!-- Cart Item -->
+
+</div>
+</div>
+
+
+<!-- Right Column: Order Summary -->
+<div class="lg:w-[35%]">
+<div class="sticky top-32">
+<div class="neobrutalist-border neobrutalist-shadow-black bg-white dark:bg-zinc-900 p-8">
+<h2 class="text-3xl font-black uppercase mb-8 border-b-4 border-black pb-4">Order Summary</h2>
+<div class="flex flex-col gap-4 mb-8">
+<div class="flex justify-between font-bold text-xl">
+<span>Subtotal</span>
+<span class="text-primary">FREE</span>
+</div>
+<div class="flex justify-between font-bold text-xl">
+<span>Tax</span>
+<span class="text-primary">FREE</span>
+</div>
+<div class="flex justify-between font-bold text-xl">
+<span>Shipping</span>
+<span class="text-primary">FREE</span>
+</div>
+<div class="border-t-4 border-black pt-4 mt-2 flex justify-between items-end">
+<span class="text-xl font-black uppercase">Total</span>
+<span class="text-4xl font-black">$0.00</span>
+</div>
+</div>
+<button onclick="checkout()" class="w-full bg-primary text-white neobrutalist-border py-6 text-2xl font-black uppercase tracking-widest hover:translate-x-1 hover:translate-y-1 transition-transform mb-8">
+                            Checkout Now
+                        </button>
+
+</div>
+
+</div>
+</div>
+</div>
+</main>
+
+
+<script>
+        const API_CART = "http://localhost:8080/api/cart";
+        loadCart();
+        // --- HÀM XỬ LÝ GIỎ HÀNG (STACK & QUEUE) ---
+        async function loadCart() {
+            
+          const bookImages = ['https://lh3.googleusercontent.com/aida-public/AB6AXuAn6z0QUPOtAV_342VkppTUmYkYclcJIV2VlJ9GWYjRucaeupm_4j3LQGAOExDZ07M7p061oub6ui5WR2TtEFPFlHlk_ihjmn0L31iCS7u_gTseHjJCvHVP7cSS2CNhD-ZpLtYFnk9eMfCrjGo0vvbYpTP2CPLFUa_j1tlAywQVP4-ri6cFLWwUnxEYu7D3vPDw5hOeZGrXkYzjNaj1xi7Q-FR301mly6btlJyB0jOUZqqULd0lXmmQUx0QI1Ge93l6LYvFnwS2MZ0',
+            'https://lh3.googleusercontent.com/aida-public/AB6AXuDPRfX_c1_ZAlBG12iv1IvzNFWN6BIEJzIj_2tEYLZLjeJ3ykiKUl6TkkLk8nPVjPMloxnwIz_Lnk-U1A2HbKtesnQ3yt-9wFjxtn3s36btUUh3TlFvitazJR4ey8G-dOYxwYQtNbdrp1kqmbKC-jgCk2AAA2LDInpzeayR4P_0UY7fHLWEha6zjt8FFcAlpDBSjv35BlqKb5IwEx3IpsDsPV8rL6f12JUhqOjCZNlkyttBp7cPpRBoz2imGO8Vf1CivNS0MFm-U5w',
+            'https://lh3.googleusercontent.com/aida-public/AB6AXuCFkvTN9Jvf9hLNV6ttw3dXOhLOf7QK_ar7hy5S02hC76q6N7tM2uO3lA0DIx7gTCMOKTH6tt1QyxjmLfvDZhRwqynYoTeQ30oZLRrNfBCXKvZw_cFJYKHaeIQ0YkVR0LVQ5_RO-uH4hY63o_a5D2KkVaj0vnViU8QJk0hJaBIII1zhaThoerjG0j7DG9pyQhnOFs9jG5QoiIC3qKZfNyzclwM_AWZ0j3hxql_MZJ2YokXwwRq1CUDPJhc-aSVH3JWEoalpUzFAFLc',
+            'https://lh3.googleusercontent.com/aida-public/AB6AXuBgQvWNV___CyOQjltWCEocJdg3z9ZzoNZv9b1sUhvCDboND_CyHPNu_fk_rt8JwA8nh2F8rbIuOZs1LN-_5xWlgFgdjxpJfto3SSLmDQyLBcvdy2Fp8Ty-5LjwYhy6l1nEV_4zowlX1lOOHTROUWBdgWWqDfut0B0_Y6bSTmFmfa7I4cPd1Ng51fKmXqUbdgzU2qMLVjIVef5M5PSAms6b_idzlMaGNfeEAcUGgGe179tGQ94QmPk1KauQi4nQ6o_yBbO2fMzhL4E',
+            'https://lh3.googleusercontent.com/aida-public/AB6AXuAINfqARweM5bpHtt8QhWPBasoiT4uQcdU2Cojqlfu7OEublaRMrhvDKK-vwh05M1KnG0fgIow1VjLFDFHG2XO-FLkA3E_bfnO0vO3WMyf1ZV0rgohB8cQeJpRm8FUtcMhvFeZ1oXzMAYDot5lHZC38PLV8G5k_oYIqycJAufDX2_JZOWy-b4nhmqWlsuJ80sdi3OVhFRCtVanXaKbcV_J4oUxgnnLUOA8UPIATRK_7_c7LYQr59_ayk2UHcUe0wsBTi-n4JW5g3o8',
+            'https://lh3.googleusercontent.com/aida-public/AB6AXuDmA0cqIzp-gnuMudh7jwnJSaQjmfPzOdWxbTKJV4nW7CfJII4n_K08mx9dw6zL5hFzhUi1f0vpdG-vgDeShrkbBfqto0pZbhAiaQwhJ4Z1DeZCeR2sOTKWnTKCAUaebA095KGTdNGKJsyKaJ_04yO5cgzXlxJNNCUliW-CbwgjdwJxGArbtkQ_vUP460EWFfavD96u_2fg9YvJs6q1EMcC14Flv2lAjSS22MsNFo497BXUS8M8IcHDyj32rqWOxHsyDEBSRqBL33s',
+            ];
+
+            const res = await fetch(API_CART);
+            const cartBooks = await res.json();
+            const cartItems = document.getElementById("cartItems");
+            
+            if (cartBooks.length === 0) {
+                cartItems.innerHTML = '<h3 style="color: #888; text-align: center;">Empty Cart</h3>';
+                return;
+            }
+
+            cartItems.innerHTML = "";
+            let total = 0;
+            cartBooks.forEach(book => {
+                total += book.price;
+                const bookJson = encodeURIComponent(JSON.stringify(book));
+                cartItems.innerHTML += `
+                    <div class="neobrutalist-border neobrutalist-shadow bg-white dark:bg-zinc-900 flex flex-col md:flex-row overflow-hidden">
+<div class="w-full md:w-48 h-64 md:h-auto border-b-4 md:border-b-0 md:border-r-4 border-black shrink-0">
+<img alt="Book Cover" class="w-full h-full object-cover" data-alt="Modern book cover with minimal typography" src="${bookImages[cartBooks.indexOf(book) % bookImages.length]}"/>
+</div>
+<div class="p-6 flex flex-col justify-between flex-grow">
+<div class="flex justify-between items-start">
+<div>
+<h3 class="text-2xl font-black uppercase tracking-tight">${book.title}</h3>
+<p class="text-lg font-bold text-primary">${book.author}</p>
+</div>
+<p class="text-2xl font-black">$${book.price.toFixed(2)}</p>
+</div>
+<div class="flex flex-wrap items-center justify-between mt-6 gap-4">
+
+<button onclick="removeFromCart('${bookJson}')" class="flex items-center gap-2 border-4 border-black px-4 py-2 font-black hover:bg-red-500 hover:text-white transition-colors">
+<span class="material-symbols-outlined">delete</span>
+                                    REMOVE
+                                </button>
+</div>
+</div>
+</div>
+                    `;
+            });
+            // cartItems.innerHTML += `<h3 style="text-align: right;">Tổng: $${total.toFixed(2)}</h3>`;
+        } 
+
+
+        
+        async function removeFromCart(bookJson) {
+            const book = JSON.parse(decodeURIComponent(bookJson));
+            await fetch(`${API_CART}/remove`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(book)
+            });
+            loadCart();
+
+        }
+
+         async function checkout() {
+            const res = await fetch(`${API_CART}/checkout`, { method: 'POST' });
+            const msg = await res.text();
+            loadCart();
+            alert(msg);
+
+        }
+        
+
+                async function undoAction() {
+            const res = await fetch(`${API_CART}/undo`, { method: 'POST' });
+            const msg = await res.text();
+            loadCart();
+        }
+
+
+</script>
+
+
+</body></html>
